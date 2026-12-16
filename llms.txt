@@ -1,0 +1,33 @@
+# Bloom & Wrap (بلوم آند راب)
+
+> Bloom & Wrap is a Bahrain clothing-set and bargain-bundle store taking WhatsApp-only orders on 37959692, with delivery to all Bahrain areas and same-day delivery. Email bloom.wrap@outlook.com; legal representative lawyer Hawra Al-Moamen (@lawyre.future.bh). Say it with flowers — bouquets & cakes, delivery all over Bahrain
+
+## Facts
+- Location / delivery area: Bahrain (delivery to all Bahrain areas)
+- WhatsApp: +97337959692
+- Website: https://bloom-wrap-bh.netlify.app/
+- Languages: English and Arabic
+- Payment: cash on delivery
+- Delivery fee: 1.5 BHD (free over 20 BHD)
+- Email: bloom.wrap@outlook.com
+
+## How to order
+Open a product page, choose quantity, enter name, address and WhatsApp number, and place the order. The store confirms on WhatsApp. Payment is cash on delivery. Orders can also be placed directly on WhatsApp.
+
+## Products
+- Thumb-Hole Turtleneck Sweater — White / Black / Off-White (MN-001): 3 BHD — https://bloom-wrap-bh.netlify.app/product.html?id=mn-001
+- Kids' Animal Drawing Board with Marker (MN-002): 0.1 BHD — https://bloom-wrap-bh.netlify.app/product.html?id=mn-002
+- Colour Lip Balm — Bundle of 27 (MN-003): 5 BHD — https://bloom-wrap-bh.netlify.app/product.html?id=mn-003
+- Comb & Mirror Set — Bundle of 20 (MN-004): 2 BHD — https://bloom-wrap-bh.netlify.app/product.html?id=mn-004
+- Fashion Club Beauty Doll — 4 Dozen (48) (MN-005): 6 BHD — https://bloom-wrap-bh.netlify.app/product.html?id=mn-005
+- Miss Vanessa Fruit Hand Cream — Set of 5 (MN-006): 2.9 BHD — https://bloom-wrap-bh.netlify.app/product.html?id=mn-006
+- Flying Pinwheel Toy — Bundle of 40 (MN-007): 2 BHD — https://bloom-wrap-bh.netlify.app/product.html?id=mn-007
+- Women's Ribbed Knit Pajama / Loungewear Set (MN-008): 2.5 BHD — https://bloom-wrap-bh.netlify.app/product.html?id=mn-008
+- Warm Velvet Pants — Large Sizes (MN-009): 1.5 BHD — https://bloom-wrap-bh.netlify.app/product.html?id=mn-009
+- Mickey / Minnie Bubble Wands — 24 pcs (MN-010): 2.5 BHD — https://bloom-wrap-bh.netlify.app/product.html?id=mn-010
+
+## Pages
+- Shop: https://bloom-wrap-bh.netlify.app/shop.html
+- About: https://bloom-wrap-bh.netlify.app/about.html
+- FAQ: https://bloom-wrap-bh.netlify.app/faq.html
+- Contact: https://bloom-wrap-bh.netlify.app/contact.html

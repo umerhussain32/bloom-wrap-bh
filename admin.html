@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bloom & Wrap — Admin</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" href="assets/logo.png">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="announce" id="modeNote">Admin panel</div>
+
+<div class="login-box" id="loginBox" style="display:none">
+  <img class="login-logo" src="assets/logo.png" alt="Bloom & Wrap logo">
+  <h2 style="color:var(--plum);margin-bottom:6px;text-align:center">Bloom & Wrap 💐</h2>
+  <p style="opacity:.7;margin-bottom:20px;text-align:center">Admin login — manage products, orders, messages and settings.</p>
+  <form onsubmit="doLogin(event)">
+    <div class="fld"><label>Admin password</label><input id="pw" type="password" required autocomplete="current-password"></div>
+    <button class="btn" type="submit" style="width:100%">Log in</button>
+  </form>
+</div>
+
+<div class="admin-wrap" id="adminMain" style="display:none">
+  <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+    <h1 id="adminBrand" style="color:var(--primary)"></h1>
+    <span style="margin-inline-start:auto"></span>
+    <a class="btn ghost small" href="index.html">View store ↗</a>
+    <button class="btn small" style="background:#555" onclick="Store.logout();location.reload()">Log out</button>
+  </div>
+
+  <div class="stat-row" id="stats"></div>
+
+  <div class="admin-layout">
+  <nav class="tabs sidebar" id="adminNav" aria-label="Admin sections">
+    <button data-tab="dashboard" onclick="showTab('dashboard',this)">📊 Dashboard</button>
+    <button data-tab="products" onclick="showTab('products',this)">📦 Products</button>
+    <button data-tab="categories" onclick="showTab('categories',this)">🗂️ Categories</button>
+    <button data-tab="orders" onclick="showTab('orders',this)">🧾 Orders</button>
+    <button data-tab="customers" onclick="showTab('customers',this)">👥 Customers</button>
+    <button data-tab="coupons" onclick="showTab('coupons',this)">🎟️ Coupons</button>
+    <button data-tab="messages" onclick="showTab('messages',this)">💬 Messages &amp; Team</button>
+    <button data-tab="feedback" onclick="showTab('feedback',this)">⭐ Feedback</button>
+    <button data-tab="reports" onclick="showTab('reports',this)">📈 Reports</button>
+    <button data-tab="visitors" onclick="showTab('visitors',this)">📈 Visitors</button>
+    <button data-tab="media" onclick="showTab('media',this)">🖼️ Media</button>
+    <button data-tab="team" data-owner-only="1" onclick="showTab('team',this)">👑 Team</button>
+    <button data-tab="audit" onclick="showTab('audit',this)">🧾 Audit Log</button>
+    <button data-tab="settings" data-owner-only="1" onclick="showTab('settings',this)">⚙️ Settings</button>
+  </nav>
+
+  <div class="admin-content" id="adminContent">
+  <!-- PRODUCTS -->
+  <div class="tabpage" id="tab-products" style="display:none">
+    <div class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+        <h2>Products</h2>
+        <p class="hint" style="flex-basis:100%">Stock is edited right here in the table — type the new count and press Set (give a reason in the box if you like). Stock also goes down automatically when orders are placed.</p>
+        <button class="btn btn-pop" onclick="editProduct(null)">+ Add product</button>
+      </div>
+      <div id="bulkBar" class="bulk-bar" style="display:none">
+        <b id="bulkCount"></b>
+        <input id="bulk_price" type="number" step="any" min="0" placeholder="New price (BHD)">
+        <input id="bulk_stock" type="number" min="0" placeholder="New stock">
+        <button class="btn small" onclick="applyBulkEdit()">Apply to selected</button>
+        <button class="btn ghost small" onclick="clearBulkSelection()">Clear</button>
+        <span class="hint">Leave a field empty to keep it unchanged.</span>
+      </div>
+      <div style="overflow:auto">
+      <table class="tbl">
+        <thead><tr><th><input type="checkbox" id="prodSelectAll" onchange="toggleSelectAll(this)" title="Select all"></th><th>Photo</th><th>Product</th><th>Price</th><th>Stock</th><th>Videos</th><th>Status</th><th></th></tr></thead>
+        <tbody id="prodRows"></tbody>
+      </table>
+      </div>
+    </div>
+
+    <div class="panel" id="prodForm" style="display:none">
+      <h2 id="prodFormTitle" style="margin-bottom:16px">Add product</h2>
+      <form onsubmit="saveProductForm(event)">
+        <div class="form-grid">
+          <div class="fld"><label>Product code / number *</label><input id="f_code" required placeholder="e.g. ES-009"></div>
+          <div class="fld"><label>Category</label><select id="f_category"><option>Fashion</option><option>Beauty</option><option>Toys & Kids</option></select></div>
+          <div class="fld"><label>Product name (English) *</label><input id="f_name" required></div>
+          <div class="fld"><label>Product name (Arabic)</label><input id="f_nameAr" dir="rtl"></div>
+          <div class="fld"><label>Price (BHD) *</label><input id="f_price" type="number" step="any" min="0" required></div>
+          <div class="fld"><label>Old price (optional, shows as discount)</label><input id="f_oldPrice" type="number" step="any" min="0"></div>
+          <div class="fld"><label>Stock quantity</label><input id="f_stock" type="number" min="0" value="10"></div>
+          <div class="fld"><label style="margin-top:26px"><input type="checkbox" id="f_active" checked style="width:auto"> Visible in store</label>
+            <label><input type="checkbox" id="f_featured" style="width:auto"> ★ Featured product</label></div>
+          <div class="fld full"><label>Description</label><textarea id="f_desc" rows="3"></textarea></div>
+          <div class="fld full">
+            <label>Product photos — add as many as you like (first photo is the main one)</label>
+            <input type="file" accept="image/*" multiple onchange="handleImageUploads(this)">
+            <div class="hint">Select several photos at once, or paste photo URLs below (one per line) and press Add URLs.</div>
+            <textarea id="f_imageUrls" rows="2" placeholder="https://…&#10;assets/img/…" style="margin-top:8px"></textarea>
+            <button class="btn ghost small" type="button" onclick="addImageUrls()" style="margin-top:8px">+ Add URLs</button>
+            <div id="imgGallery" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"></div>
+          </div>
+        </div>
+
+        <div class="rule">🎬 <b>Video rules:</b> maximum <b>2 videos per product</b>, each video maximum <b>50MB</b>.
+          Best way: paste a <b>TeraBox</b>, <b>YouTube</b> or <b>Google Drive</b> share link — it becomes a player automatically.
+          Direct upload also works (max 50MB). TeraBox has no upload API, so upload there manually and copy the share link;
+          if a TeraBox embed ever stays blank, an unlisted YouTube link is the reliable fallback.</div>
+        <div class="form-grid">
+          <div class="fld">
+            <label>Video 1 — paste TeraBox / YouTube / Drive link</label>
+            <input id="f_video1" placeholder="https://www.terabox.com/s/1… or youtube.com/watch?v=…" oninput="previewEmbeds()">
+            <div class="hint">…or upload directly (max 50MB):</div>
+            <input type="file" accept="video/*" onchange="handleUpload(this,'video','#f_video1')" style="margin-top:6px">
+            <div id="embedPreview1" style="margin-top:10px"></div>
+          </div>
+          <div class="fld">
+            <label>Video 2 — paste TeraBox / YouTube / Drive link</label>
+            <input id="f_video2" placeholder="Optional second video" oninput="previewEmbeds()">
+            <div class="hint">…or upload directly (max 50MB):</div>
+            <input type="file" accept="video/*" onchange="handleUpload(this,'video','#f_video2')" style="margin-top:6px">
+            <div id="embedPreview2" style="margin-top:10px"></div>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;margin-top:8px">
+          <button class="btn btn-pop" type="submit">Save product</button>
+          <button class="btn ghost" type="button" onclick="document.getElementById('prodForm').style.display='none'">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- CATEGORIES -->
+  <div class="tabpage" id="tab-categories" style="display:none">
+    <div class="panel">
+      <h2 style="margin-bottom:6px">🗂️ Categories</h2>
+      <p class="hint" style="margin-bottom:14px">Shown in the storefront filters, in this order.
+        Renaming a category updates all its products automatically.
+        A category can only be deleted when no product uses it.</p>
+      <form onsubmit="saveCategoryForm(event)" style="display:flex;gap:10px;flex-wrap:wrap;align-items:end">
+        <input type="hidden" id="cat_id">
+        <div class="fld" style="flex:1;min-width:180px;margin:0"><label>Category name (English) *</label>
+          <input id="cat_name" required placeholder="e.g. New Arrivals"></div>
+        <div class="fld" style="flex:1;min-width:180px;margin:0"><label>Category name (Arabic)</label>
+          <input id="cat_nameAr" dir="rtl" placeholder="الاسم بالعربية"></div>
+        <button class="btn btn-pop" type="submit" id="catSaveBtn">+ Add category</button>
+        <button class="btn ghost" type="button" id="catCancelBtn" style="display:none" onclick="resetCategoryForm()">Cancel edit</button>
+      </form>
+      <div style="overflow:auto;margin-top:16px">
+      <table class="tbl">
+        <thead><tr><th>Order</th><th>Category</th><th>Arabic</th><th>Products</th><th></th></tr></thead>
+        <tbody id="catRows"></tbody>
+      </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ORDERS -->
+  <div class="tabpage" id="tab-orders" style="display:none">
+    <div class="panel"><h2 style="margin-bottom:16px">Customer orders</h2><div id="ordersList"></div></div>
+  </div>
+
+  <!-- CUSTOMERS -->
+  <div class="tabpage" id="tab-customers" style="display:none">
+    <div class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+        <h2>👥 Customers</h2>
+        <button class="btn ghost small" onclick="exportCustomersCSV()">⬇️ Export customers CSV</button>
+      </div>
+      <p class="hint" style="margin:6px 0 14px">Registered accounts and guest checkout customers together.
+        Total spend excludes cancelled orders. Click a customer for their order history.</p>
+      <div class="fld" style="max-width:340px"><label>Search</label>
+        <input id="custSearch" placeholder="name, email, WhatsApp…" oninput="renderCustomers()"></div>
+      <div style="overflow:auto">
+      <table class="tbl">
+        <thead><tr><th>Customer</th><th>Contact</th><th>Orders</th><th>Total spend</th><th>Last order</th><th>Type</th></tr></thead>
+        <tbody id="custRows"></tbody>
+      </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- COUPONS -->
+  <div class="tabpage" id="tab-coupons" style="display:none">
+    <div class="panel">
+      <h2 style="margin-bottom:6px">🎟️ Coupons</h2>
+      <p class="hint" style="margin-bottom:14px">Customers type the code at checkout. The discount is
+        checked and applied by the server when the order is placed — the total can never be faked.
+        Leave expiry / usage limit / minimum subtotal empty for no limit.</p>
+      <form onsubmit="saveCouponForm(event)">
+        <input type="hidden" id="cp_id">
+        <div class="form-grid">
+          <div class="fld"><label>Code *</label><input id="cp_code" required placeholder="e.g. WELCOME10" style="text-transform:uppercase"></div>
+          <div class="fld"><label>Type</label>
+            <select id="cp_type"><option value="percent">Percent % off</option><option value="fixed">Fixed amount off (BHD)</option></select></div>
+          <div class="fld"><label>Value *</label><input id="cp_value" type="number" step="any" min="0" required placeholder="10"></div>
+          <div class="fld"><label>Expiry date (optional)</label><input id="cp_expiry" type="date"></div>
+          <div class="fld"><label>Usage limit (optional, total uses)</label><input id="cp_limit" type="number" min="0" placeholder="e.g. 100"></div>
+          <div class="fld"><label>Minimum subtotal (optional, BHD)</label><input id="cp_min" type="number" step="any" min="0" placeholder="e.g. 100"></div>
+          <div class="fld"><label style="margin-top:26px"><input type="checkbox" id="cp_active" checked style="width:auto"> Active</label></div>
+        </div>
+        <div style="display:flex;gap:10px">
+          <button class="btn btn-pop" type="submit" id="cpSaveBtn">+ Create coupon</button>
+          <button class="btn ghost" type="button" id="cpCancelBtn" style="display:none" onclick="resetCouponForm()">Cancel edit</button>
+        </div>
+      </form>
+      <div style="overflow:auto;margin-top:18px">
+      <table class="tbl">
+        <thead><tr><th>Code</th><th>Discount</th><th>Expiry</th><th>Used</th><th>Min subtotal</th><th>Status</th><th></th></tr></thead>
+        <tbody id="couponRows"></tbody>
+      </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- MESSAGES -->
+  <div class="tabpage" id="tab-messages" style="display:none">
+    <div class="panel"><h2 style="margin-bottom:16px">Customer messages inbox</h2><div id="msgList"></div></div>
+    <div class="panel">
+      <h2 style="margin-bottom:6px">Team messages / internal notes</h2>
+      <p class="hint" style="margin-bottom:14px">Only admins see these — use for staff handover notes (“call Sara about order…”, “new stock Friday”).</p>
+      <form onsubmit="addNote(event)" class="form-grid">
+        <div class="fld"><label>Your name</label><input id="n_author" required placeholder="e.g. Ahmed (sales)"></div>
+        <div class="fld"><label>Note for the team</label><input id="n_text" required placeholder="Type internal note…"></div>
+        <div class="full"><button class="btn" type="submit">Add team note</button></div>
+      </form>
+      <div id="teamList" style="margin-top:18px"></div>
+    </div>
+  </div>
+
+  <!-- MEDIA -->
+  <div class="tabpage" id="tab-media" style="display:none">
+    <div class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+        <h2>🖼️ Media library</h2>
+        <button class="btn ghost small" onclick="renderMedia()">↻ Refresh</button>
+      </div>
+      <p class="hint" style="margin:6px 0 14px">Every product photo/video and the store logo.
+        Uploaded files that no product uses can be deleted to save storage.
+        Linked media (TeraBox / YouTube / Drive / photo URLs) is listed only — it lives outside this store.</p>
+      <div id="mediaList"><p class="hint">Loading…</p></div>
+    </div>
+  </div>
+
+
+  <!-- SETTINGS (owner only) -->
+  <div class="tabpage" id="tab-settings" style="display:none">
+    <div class="panel">
+      <h2 style="margin-bottom:6px">Store settings</h2>
+      <p class="hint" style="margin-bottom:16px">🔒 Owner only.</p>
+      <form onsubmit="saveSettingsForm(event)">
+        <h3 class="set-h">Store identity</h3>
+        <div class="form-grid">
+          <div class="fld"><label>Store name (English)</label><input id="s_storeName"></div>
+          <div class="fld"><label>Store name (Arabic)</label><input id="s_storeNameAr" dir="rtl"></div>
+          <div class="fld"><label>Tagline (English)</label><input id="s_tagline"></div>
+          <div class="fld"><label>Tagline (Arabic)</label><input id="s_taglineAr" dir="rtl"></div>
+          <div class="fld">
+            <label>Store logo — upload</label>
+            <input type="file" accept="image/*" onchange="handleLogoUpload(this)">
+            <div class="hint">…or paste a logo URL below.</div>
+            <input id="s_logo" placeholder="assets/logo.png or https://…" style="margin-top:8px" oninput="document.getElementById('logoPreview').src=this.value">
+          </div>
+          <div class="fld"><label>Logo preview</label>
+            <img id="logoPreview" style="height:72px;width:auto;max-width:100%;object-fit:contain;border-radius:12px;background:var(--soft);padding:6px"></div>
+        </div>
+        <h3 class="set-h">Contact</h3>
+        <div class="form-grid">
+          <div class="fld"><label>WhatsApp number (country code, digits only)</label><input id="s_whatsapp" inputmode="tel"></div>
+          <div class="fld"><label>Email</label><input id="s_email" type="email" placeholder="store email (optional)"></div>
+          <div class="fld"><label>Store address</label><input id="s_address" placeholder="Street, area, city"></div>
+          <div class="fld"><label>Opening hours</label><input id="s_hours" placeholder="e.g. Sat–Thu 9am–10pm"></div>
+          <div class="fld"><label>Instagram URL</label><input id="s_instagram" placeholder="https://instagram.com/…"></div>
+          <div class="fld"><label>Facebook URL</label><input id="s_facebook" placeholder="https://facebook.com/…"></div>
+          <div class="fld"><label>TikTok URL</label><input id="s_tiktok" placeholder="https://tiktok.com/@…"></div>
+        </div>
+        <h3 class="set-h">Delivery &amp; payment</h3>
+        <div class="form-grid">
+          <div class="fld"><label>Delivery fee (BHD)</label><input id="s_deliveryFee" type="number" step="any" min="0"></div>
+          <div class="fld"><label>Free delivery above (BHD)</label><input id="s_freeAbove" type="number" step="any" min="0"></div>
+          <div class="fld"><label style="margin-top:26px"><input type="checkbox" id="s_codEnabled" checked style="width:auto"> Cash on delivery (COD) enabled</label></div>
+        </div>
+        <div class="fld full">
+          <label>Delivery zones (optional — named areas with their own fee)</label>
+          <div id="zoneRows"></div>
+          <button class="btn ghost small" type="button" onclick="addZoneRow()">+ Add delivery zone</button>
+          <div class="hint">Example: “Dubai” fee 15, “Sharjah” fee 25. Orders without a zone use the standard delivery fee above.</div>
+        </div>
+        <h3 class="set-h">Announcement &amp; SEO</h3>
+        <div class="form-grid">
+          <div class="fld full"><label>Announcement banner (English)</label><input id="s_announce"></div>
+          <div class="fld full"><label>Announcement banner (Arabic)</label><input id="s_announceAr" dir="rtl"></div>
+          <div class="fld"><label>SEO title (Google tab title)</label><input id="s_seoTitle"></div>
+          <div class="fld"><label>SEO description</label><input id="s_seoDescription"></div>
+        </div>
+        <h3 class="set-h">📣 Marketing — ad pixels &amp; tags</h3>
+        <p class="hint" style="margin-bottom:12px">Connect your ad accounts: paste an ID and the storefront
+          loads that platform's pixel and fires PageView, ViewContent, InitiateCheckout, Purchase and Lead/Contact
+          automatically. Leave a field empty and nothing loads. Changes are written to the audit log.</p>
+        <div class="form-grid">
+          <div class="fld"><label>Meta (Facebook/Instagram) Pixel ID</label><input id="s_metaPixelId" inputmode="numeric" placeholder="e.g. 123456789012345"></div>
+          <div class="fld"><label>TikTok Pixel ID</label><input id="s_tiktokPixelId" placeholder="Paste TikTok Pixel ID"></div>
+          <div class="fld"><label>Snapchat Pixel ID</label><input id="s_snapchatPixelId" placeholder="Paste Snapchat Pixel ID"></div>
+          <div class="fld"><label>Google Analytics 4 ID</label><input id="s_ga4Id" placeholder="Paste GA4 ID (G-…)"></div>
+          <div class="fld"><label>Google Ads conversion ID</label><input id="s_googleAdsId" placeholder="Paste Google Ads ID (AW-…)"></div>
+          <div class="fld"><label>Site URL (for SEO canonical / sitemap)</label><input id="s_siteUrl" placeholder="https://…"></div>
+        </div>
+        <button class="btn btn-pop" type="submit">Save settings</button>
+      </form>
+    </div>
+  </div>
+  </div><!-- /admin-content -->
+  </div><!-- /admin-layout -->
+</div>
+
+<div id="drawerOverlay" class="drawer-overlay" style="display:none" onclick="closeDrawer()"></div>
+<aside id="drawer" class="drawer" style="display:none" aria-label="Details">
+  <button class="drawer-close" onclick="closeDrawer()" aria-label="Close">✕</button>
+  <div id="drawerBody"></div>
+</aside>
+
+<div class="powered" style="color:#888">Powered by <b>AdSpark Digital</b></div>
+<script src="assets/config.js"></script>
+<script src="assets/store.js"></script>
+<script src="assets/admin.js"></script>
+</body>
+</html>
